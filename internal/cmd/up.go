@@ -270,7 +270,8 @@ func ensureSession(t *tmux.Tmux, sessionName, workDir, role string) error {
 	runtimeCmd := config.GetRuntimeCommand("")
 	if role == "deacon" {
 		// Deacon uses respawn loop
-		claudeCmd = `export GT_SESSION=` + sessionName + ` GT_ROLE=deacon BD_ACTOR=deacon GIT_AUTHOR_NAME=deacon && while true; do echo "⛪ Starting Deacon session..."; ` + runtimeCmd + `; echo ""; echo "Deacon exited. Restarting in 2s... (Ctrl-C to stop)"; sleep 2; done`
+		// Use single quotes around sessionName for shell safety
+		claudeCmd = `export GT_SESSION='` + sessionName + `' GT_ROLE=deacon BD_ACTOR=deacon GIT_AUTHOR_NAME=deacon && while true; do echo "⛪ Starting Deacon session..."; ` + runtimeCmd + `; echo ""; echo "Deacon exited. Restarting in 2s... (Ctrl-C to stop)"; sleep 2; done`
 	} else {
 		claudeCmd = config.BuildAgentStartupCommand(sessionName, role, role, "", "")
 	}
