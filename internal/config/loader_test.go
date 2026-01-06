@@ -940,6 +940,57 @@ func TestBuildCrewStartupCommand(t *testing.T) {
 	}
 }
 
+func TestBuildAgentStartupCommand_EmptySessionName(t *testing.T) {
+	// Should not panic with empty sessionName, just warn
+	cmd := BuildAgentStartupCommand("", "witness", "gastown/witness", "", "")
+
+	// Command should still be generated
+	if cmd == "" {
+		t.Error("expected non-empty command")
+	}
+	// GT_SESSION should be present (though empty)
+	if !strings.Contains(cmd, "GT_SESSION=") {
+		t.Error("expected GT_SESSION= in command")
+	}
+	if !strings.Contains(cmd, "GT_ROLE=witness") {
+		t.Error("expected GT_ROLE=witness in command")
+	}
+}
+
+func TestBuildPolecatStartupCommand_EmptySessionName(t *testing.T) {
+	// Should not panic with empty sessionName, just warn
+	cmd := BuildPolecatStartupCommand("", "gastown", "toast", "", "")
+
+	// Command should still be generated
+	if cmd == "" {
+		t.Error("expected non-empty command")
+	}
+	// GT_SESSION should be present (though empty)
+	if !strings.Contains(cmd, "GT_SESSION=") {
+		t.Error("expected GT_SESSION= in command")
+	}
+	if !strings.Contains(cmd, "GT_POLECAT=toast") {
+		t.Error("expected GT_POLECAT=toast in command")
+	}
+}
+
+func TestBuildCrewStartupCommand_EmptySessionName(t *testing.T) {
+	// Should not panic with empty sessionName, just warn
+	cmd := BuildCrewStartupCommand("", "gastown", "max", "", "")
+
+	// Command should still be generated
+	if cmd == "" {
+		t.Error("expected non-empty command")
+	}
+	// GT_SESSION should be present (though empty)
+	if !strings.Contains(cmd, "GT_SESSION=") {
+		t.Error("expected GT_SESSION= in command")
+	}
+	if !strings.Contains(cmd, "GT_CREW=max") {
+		t.Error("expected GT_CREW=max in command")
+	}
+}
+
 func TestLoadRuntimeConfigFromSettings(t *testing.T) {
 	// Create temp rig with custom runtime config
 	dir := t.TempDir()
