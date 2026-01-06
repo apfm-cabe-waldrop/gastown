@@ -353,7 +353,7 @@ func (d *Daemon) restartSession(sessionName, identity string) error {
 	d.applySessionTheme(sessionName, parsed)
 
 	// Get and send startup command
-	startCmd := d.getStartCommand(config, parsed)
+	startCmd := d.getStartCommand(sessionName, config, parsed)
 	if err := d.tmux.SendKeys(sessionName, startCmd); err != nil {
 		return fmt.Errorf("sending startup command: %w", err)
 	}
@@ -429,7 +429,7 @@ func (d *Daemon) getNeedsPreSync(config *beads.RoleConfig, parsed *ParsedIdentit
 
 // getStartCommand determines the startup command for an agent.
 // Uses role bead config if available, falls back to hardcoded defaults.
-func (d *Daemon) getStartCommand(roleConfig *beads.RoleConfig, parsed *ParsedIdentity) string {
+func (d *Daemon) getStartCommand(sessionName string, roleConfig *beads.RoleConfig, parsed *ParsedIdentity) string {
 	// If role bead has explicit config, use it
 	if roleConfig != nil && roleConfig.StartCommand != "" {
 		// Expand any patterns in the command
@@ -441,7 +441,7 @@ func (d *Daemon) getStartCommand(roleConfig *beads.RoleConfig, parsed *ParsedIde
 
 	// Polecats need environment variables set in the command
 	if parsed.RoleType == "polecat" {
-		return config.BuildPolecatStartupCommand(parsed.RigName, parsed.AgentName, "", "")
+		return config.BuildPolecatStartupCommand(sessionName, parsed.RigName, parsed.AgentName, "", "")
 	}
 
 	return defaultCmd
@@ -450,7 +450,8 @@ func (d *Daemon) getStartCommand(roleConfig *beads.RoleConfig, parsed *ParsedIde
 // setSessionEnvironment sets environment variables for the tmux session.
 // Uses role bead config if available, falls back to hardcoded defaults.
 func (d *Daemon) setSessionEnvironment(sessionName, identity string, config *beads.RoleConfig, parsed *ParsedIdentity) {
-	// Always set GT_ROLE
+	// Always set GT_SESSION and GT_ROLE
+	_ = d.tmux.SetEnvironment(sessionName, "GT_SESSION", sessionName)
 	_ = d.tmux.SetEnvironment(sessionName, "GT_ROLE", identity)
 
 	// BD_ACTOR uses slashes instead of dashes for path-like identity

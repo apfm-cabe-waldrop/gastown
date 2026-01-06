@@ -250,6 +250,7 @@ func ensureSession(t *tmux.Tmux, sessionName, workDir, role string) error {
 	}
 
 	// Set environment (non-fatal: session works without these)
+	_ = t.SetEnvironment(sessionName, "GT_SESSION", sessionName)
 	_ = t.SetEnvironment(sessionName, "GT_ROLE", role)
 	_ = t.SetEnvironment(sessionName, "BD_ACTOR", role)
 
@@ -269,9 +270,9 @@ func ensureSession(t *tmux.Tmux, sessionName, workDir, role string) error {
 	runtimeCmd := config.GetRuntimeCommand("")
 	if role == "deacon" {
 		// Deacon uses respawn loop
-		claudeCmd = `export GT_ROLE=deacon BD_ACTOR=deacon GIT_AUTHOR_NAME=deacon && while true; do echo "⛪ Starting Deacon session..."; ` + runtimeCmd + `; echo ""; echo "Deacon exited. Restarting in 2s... (Ctrl-C to stop)"; sleep 2; done`
+		claudeCmd = `export GT_SESSION=` + sessionName + ` GT_ROLE=deacon BD_ACTOR=deacon GIT_AUTHOR_NAME=deacon && while true; do echo "⛪ Starting Deacon session..."; ` + runtimeCmd + `; echo ""; echo "Deacon exited. Restarting in 2s... (Ctrl-C to stop)"; sleep 2; done`
 	} else {
-		claudeCmd = config.BuildAgentStartupCommand(role, role, "", "")
+		claudeCmd = config.BuildAgentStartupCommand(sessionName, role, role, "", "")
 	}
 
 	if err := t.SendKeysDelayed(sessionName, claudeCmd, 200); err != nil {
@@ -319,6 +320,7 @@ func ensureWitness(t *tmux.Tmux, sessionName, rigPath, rigName string) error {
 
 	// Set environment (non-fatal: session works without these)
 	bdActor := fmt.Sprintf("%s/witness", rigName)
+	_ = t.SetEnvironment(sessionName, "GT_SESSION", sessionName)
 	_ = t.SetEnvironment(sessionName, "GT_ROLE", "witness")
 	_ = t.SetEnvironment(sessionName, "GT_RIG", rigName)
 	_ = t.SetEnvironment(sessionName, "BD_ACTOR", bdActor)
@@ -329,7 +331,7 @@ func ensureWitness(t *tmux.Tmux, sessionName, rigPath, rigName string) error {
 
 	// Launch Claude using runtime config
 	// Export GT_ROLE and BD_ACTOR in the command since tmux SetEnvironment only affects new panes
-	claudeCmd := config.BuildAgentStartupCommand("witness", bdActor, rigPath, "")
+	claudeCmd := config.BuildAgentStartupCommand(sessionName, "witness", bdActor, rigPath, "")
 	if err := t.SendKeysDelayed(sessionName, claudeCmd, 200); err != nil {
 		return err
 	}
@@ -548,6 +550,7 @@ func ensureCrewSession(t *tmux.Tmux, sessionName, crewPath, rigName, crewName st
 
 	// Set environment
 	bdActor := fmt.Sprintf("%s/crew/%s", rigName, crewName)
+	_ = t.SetEnvironment(sessionName, "GT_SESSION", sessionName)
 	_ = t.SetEnvironment(sessionName, "GT_ROLE", "crew")
 	_ = t.SetEnvironment(sessionName, "GT_RIG", rigName)
 	_ = t.SetEnvironment(sessionName, "GT_CREW", crewName)
@@ -560,7 +563,7 @@ func ensureCrewSession(t *tmux.Tmux, sessionName, crewPath, rigName, crewName st
 	// Launch Claude using runtime config
 	// crewPath is like ~/gt/gastown/crew/max, so rig path is two dirs up
 	rigPath := filepath.Dir(filepath.Dir(crewPath))
-	claudeCmd := config.BuildCrewStartupCommand(rigName, crewName, rigPath, "")
+	claudeCmd := config.BuildCrewStartupCommand(sessionName, rigName, crewName, rigPath, "")
 	if err := t.SendKeysDelayed(sessionName, claudeCmd, 200); err != nil {
 		return err
 	}
@@ -656,6 +659,7 @@ func ensurePolecatSession(t *tmux.Tmux, sessionName, polecatPath, rigName, polec
 
 	// Set environment
 	bdActor := fmt.Sprintf("%s/polecats/%s", rigName, polecatName)
+	_ = t.SetEnvironment(sessionName, "GT_SESSION", sessionName)
 	_ = t.SetEnvironment(sessionName, "GT_ROLE", "polecat")
 	_ = t.SetEnvironment(sessionName, "GT_RIG", rigName)
 	_ = t.SetEnvironment(sessionName, "GT_POLECAT", polecatName)
@@ -668,7 +672,7 @@ func ensurePolecatSession(t *tmux.Tmux, sessionName, polecatPath, rigName, polec
 	// Launch Claude using runtime config
 	// polecatPath is like ~/gt/gastown/polecats/toast, so rig path is two dirs up
 	rigPath := filepath.Dir(filepath.Dir(polecatPath))
-	claudeCmd := config.BuildPolecatStartupCommand(rigName, polecatName, rigPath, "")
+	claudeCmd := config.BuildPolecatStartupCommand(sessionName, rigName, polecatName, rigPath, "")
 	if err := t.SendKeysDelayed(sessionName, claudeCmd, 200); err != nil {
 		return err
 	}

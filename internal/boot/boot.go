@@ -191,12 +191,13 @@ func (b *Boot) spawnTmux() error {
 	}
 
 	// Set environment
+	_ = b.tmux.SetEnvironment(SessionName, "GT_SESSION", SessionName)
 	_ = b.tmux.SetEnvironment(SessionName, "GT_ROLE", "boot")
 	_ = b.tmux.SetEnvironment(SessionName, "BD_ACTOR", "deacon-boot")
 
 	// Launch Claude with environment exported inline and initial triage prompt
 	// The "gt boot triage" prompt tells Boot to immediately start triage (GUPP principle)
-	startCmd := config.BuildAgentStartupCommand("boot", "deacon-boot", "", "gt boot triage")
+	startCmd := config.BuildAgentStartupCommand(SessionName, "boot", "deacon-boot", "", "gt boot triage")
 	if err := b.tmux.SendKeys(SessionName, startCmd); err != nil {
 		return fmt.Errorf("sending startup command: %w", err)
 	}

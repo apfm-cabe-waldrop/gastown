@@ -880,11 +880,14 @@ func TestRuntimeConfigBuildCommandWithPrompt(t *testing.T) {
 
 func TestBuildAgentStartupCommand(t *testing.T) {
 	// Test without rig config (uses defaults)
-	cmd := BuildAgentStartupCommand("witness", "gastown/witness", "", "")
+	cmd := BuildAgentStartupCommand("gt-gastown-witness", "witness", "gastown/witness", "", "")
 
 	// Should contain environment exports and claude command
 	if !strings.Contains(cmd, "export") {
 		t.Error("expected export in command")
+	}
+	if !strings.Contains(cmd, "GT_SESSION=gt-gastown-witness") {
+		t.Error("expected GT_SESSION=gt-gastown-witness in command")
 	}
 	if !strings.Contains(cmd, "GT_ROLE=witness") {
 		t.Error("expected GT_ROLE=witness in command")
@@ -898,8 +901,11 @@ func TestBuildAgentStartupCommand(t *testing.T) {
 }
 
 func TestBuildPolecatStartupCommand(t *testing.T) {
-	cmd := BuildPolecatStartupCommand("gastown", "toast", "", "")
+	cmd := BuildPolecatStartupCommand("gt-gastown-toast", "gastown", "toast", "", "")
 
+	if !strings.Contains(cmd, "GT_SESSION=gt-gastown-toast") {
+		t.Error("expected GT_SESSION=gt-gastown-toast in command")
+	}
 	if !strings.Contains(cmd, "GT_ROLE=polecat") {
 		t.Error("expected GT_ROLE=polecat in command")
 	}
@@ -915,8 +921,11 @@ func TestBuildPolecatStartupCommand(t *testing.T) {
 }
 
 func TestBuildCrewStartupCommand(t *testing.T) {
-	cmd := BuildCrewStartupCommand("gastown", "max", "", "")
+	cmd := BuildCrewStartupCommand("gt-gastown-crew-max", "gastown", "max", "", "")
 
+	if !strings.Contains(cmd, "GT_SESSION=gt-gastown-crew-max") {
+		t.Error("expected GT_SESSION=gt-gastown-crew-max in command")
+	}
 	if !strings.Contains(cmd, "GT_ROLE=crew") {
 		t.Error("expected GT_ROLE=crew in command")
 	}

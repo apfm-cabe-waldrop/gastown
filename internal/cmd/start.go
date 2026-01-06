@@ -267,7 +267,7 @@ func startConfiguredCrew(t *tmux.Tmux, townRoot string) {
 				if !t.IsClaudeRunning(sessionID) {
 					// Claude has exited, restart it
 					fmt.Printf("  %s %s/%s session exists, restarting Claude...\n", style.Dim.Render("○"), r.Name, crewName)
-					claudeCmd := config.BuildCrewStartupCommand(r.Name, crewName, r.Path, "gt prime")
+					claudeCmd := config.BuildCrewStartupCommand(sessionID, r.Name, crewName, r.Path, "gt prime")
 					if err := t.SendKeys(sessionID, claudeCmd); err != nil {
 						fmt.Printf("  %s %s/%s restart failed: %v\n", style.Dim.Render("○"), r.Name, crewName, err)
 					} else {
@@ -342,6 +342,7 @@ func ensureRefinerySession(rigName string, r *rig.Rig) (bool, error) {
 
 	// Set environment
 	bdActor := fmt.Sprintf("%s/refinery", rigName)
+	_ = t.SetEnvironment(sessionName, "GT_SESSION", sessionName)
 	_ = t.SetEnvironment(sessionName, "GT_ROLE", "refinery")
 	_ = t.SetEnvironment(sessionName, "GT_RIG", rigName)
 	_ = t.SetEnvironment(sessionName, "BD_ACTOR", bdActor)
@@ -358,7 +359,7 @@ func ensureRefinerySession(rigName string, r *rig.Rig) (bool, error) {
 
 	// Launch Claude directly (no respawn loop - daemon handles restart)
 	// Export GT_ROLE and BD_ACTOR in the command since tmux SetEnvironment only affects new panes
-	if err := t.SendKeys(sessionName, config.BuildAgentStartupCommand("refinery", bdActor, "", "")); err != nil {
+	if err := t.SendKeys(sessionName, config.BuildAgentStartupCommand(sessionName, "refinery", bdActor, "", "")); err != nil {
 		return false, fmt.Errorf("sending command: %w", err)
 	}
 
@@ -790,7 +791,7 @@ func runStartCrew(cmd *cobra.Command, args []string) error {
 		if !t.IsClaudeRunning(sessionID) {
 			// Claude has exited, restart it with "gt prime" as initial prompt
 			fmt.Printf("Session exists, restarting Claude...\n")
-			claudeCmd := config.BuildCrewStartupCommand(rigName, name, r.Path, "gt prime")
+			claudeCmd := config.BuildCrewStartupCommand(sessionID, rigName, name, r.Path, "gt prime")
 			if err := t.SendKeys(sessionID, claudeCmd); err != nil {
 				return fmt.Errorf("restarting claude: %w", err)
 			}
@@ -804,6 +805,7 @@ func runStartCrew(cmd *cobra.Command, args []string) error {
 		}
 
 		// Set environment (non-fatal: session works without these)
+		_ = t.SetEnvironment(sessionID, "GT_SESSION", sessionID)
 		_ = t.SetEnvironment(sessionID, "GT_RIG", rigName)
 		_ = t.SetEnvironment(sessionID, "GT_CREW", name)
 
@@ -824,7 +826,7 @@ func runStartCrew(cmd *cobra.Command, args []string) error {
 
 		// Start claude with skip permissions and proper env vars for seance
 		// Pass "gt prime" as initial prompt so context is loaded immediately
-		claudeCmd := config.BuildCrewStartupCommand(rigName, name, r.Path, "gt prime")
+		claudeCmd := config.BuildCrewStartupCommand(sessionID, rigName, name, r.Path, "gt prime")
 		if err := t.SendKeys(sessionID, claudeCmd); err != nil {
 			return fmt.Errorf("starting claude: %w", err)
 		}
@@ -929,6 +931,7 @@ func startCrewMember(rigName, crewName, townRoot string) error {
 	}
 
 	// Set environment (non-fatal: session works without these)
+	_ = t.SetEnvironment(sessionID, "GT_SESSION", sessionID)
 	_ = t.SetEnvironment(sessionID, "GT_RIG", rigName)
 	_ = t.SetEnvironment(sessionID, "GT_CREW", crewName)
 
@@ -947,7 +950,7 @@ func startCrewMember(rigName, crewName, townRoot string) error {
 	// Start claude with proper env vars for seance
 	// Pass "gt prime" as initial prompt so context is loaded immediately
 	// (SessionStart hook fires, then Claude processes "gt prime" as first user message)
-	claudeCmd := config.BuildCrewStartupCommand(rigName, crewName, r.Path, "gt prime")
+	claudeCmd := config.BuildCrewStartupCommand(sessionID, rigName, crewName, r.Path, "gt prime")
 	if err := t.SendKeys(sessionID, claudeCmd); err != nil {
 		return fmt.Errorf("starting claude: %w", err)
 	}

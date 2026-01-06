@@ -272,7 +272,7 @@ func runCrewRefresh(cmd *cobra.Command, args []string) error {
 	// Start claude with environment exports and beacon as initial prompt
 	// Refresh uses regular permissions (no --dangerously-skip-permissions)
 	// SessionStart hook handles context loading (gt prime --hook)
-	claudeCmd := config.BuildCrewStartupCommand(r.Name, name, r.Path, beacon)
+	claudeCmd := config.BuildCrewStartupCommand(sessionID, r.Name, name, r.Path, beacon)
 	// Remove --dangerously-skip-permissions for refresh (interactive mode)
 	claudeCmd = strings.Replace(claudeCmd, " --dangerously-skip-permissions", "", 1)
 	if err := t.SendKeys(sessionID, claudeCmd); err != nil {
@@ -445,7 +445,7 @@ func runCrewRestart(cmd *cobra.Command, args []string) error {
 		// Start claude with environment exports and beacon as initial prompt
 		// SessionStart hook handles context loading (gt prime --hook)
 		// The startup protocol tells agent to check mail/hook, no explicit prompt needed
-		claudeCmd := config.BuildCrewStartupCommand(r.Name, name, r.Path, beacon)
+		claudeCmd := config.BuildCrewStartupCommand(sessionID, r.Name, name, r.Path, beacon)
 		if err := t.SendKeys(sessionID, claudeCmd); err != nil {
 			fmt.Printf("Error starting claude for %s: %v\n", arg, err)
 			lastErr = err
@@ -602,7 +602,7 @@ func restartCrewSession(rigName, crewName, clonePath string) error {
 
 	// Start claude with environment exports and beacon as initial prompt
 	// SessionStart hook handles context loading (gt prime --hook)
-	claudeCmd := config.BuildCrewStartupCommand(rigName, crewName, "", beacon)
+	claudeCmd := config.BuildCrewStartupCommand(sessionID, rigName, crewName, "", beacon)
 	if err := t.SendKeys(sessionID, claudeCmd); err != nil {
 		return fmt.Errorf("starting claude: %w", err)
 	}

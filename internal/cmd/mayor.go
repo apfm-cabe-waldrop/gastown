@@ -127,6 +127,7 @@ func startMayorSession(t *tmux.Tmux, sessionName string) error {
 	}
 
 	// Set environment (non-fatal: session works without these)
+	_ = t.SetEnvironment(sessionName, "GT_SESSION", sessionName)
 	_ = t.SetEnvironment(sessionName, "GT_ROLE", "mayor")
 	_ = t.SetEnvironment(sessionName, "BD_ACTOR", "mayor")
 
@@ -139,7 +140,7 @@ func startMayorSession(t *tmux.Tmux, sessionName string) error {
 	// Use SendKeysDelayed to allow shell initialization after NewSession
 	// Export GT_ROLE and BD_ACTOR in the command since tmux SetEnvironment only affects new panes
 	// Mayor uses default runtime config (empty rigPath) since it's not rig-specific
-	claudeCmd := config.BuildAgentStartupCommand("mayor", "mayor", "", "")
+	claudeCmd := config.BuildAgentStartupCommand(sessionName, "mayor", "mayor", "", "")
 	if err := t.SendKeysDelayed(sessionName, claudeCmd, 200); err != nil {
 		return fmt.Errorf("sending command: %w", err)
 	}

@@ -909,10 +909,11 @@ func BuildStartupCommand(envVars map[string]string, rigPath, prompt string) stri
 }
 
 // BuildAgentStartupCommand is a convenience function for starting agent sessions.
-// It sets standard environment variables (GT_ROLE, BD_ACTOR, GIT_AUTHOR_NAME)
+// It sets standard environment variables (GT_SESSION, GT_ROLE, BD_ACTOR, GIT_AUTHOR_NAME)
 // and builds the full startup command.
-func BuildAgentStartupCommand(role, bdActor, rigPath, prompt string) string {
+func BuildAgentStartupCommand(sessionName, role, bdActor, rigPath, prompt string) string {
 	envVars := map[string]string{
+		"GT_SESSION":      sessionName,
 		"GT_ROLE":         role,
 		"BD_ACTOR":        bdActor,
 		"GIT_AUTHOR_NAME": bdActor,
@@ -921,10 +922,11 @@ func BuildAgentStartupCommand(role, bdActor, rigPath, prompt string) string {
 }
 
 // BuildPolecatStartupCommand builds the startup command for a polecat.
-// Sets GT_ROLE, GT_RIG, GT_POLECAT, BD_ACTOR, and GIT_AUTHOR_NAME.
-func BuildPolecatStartupCommand(rigName, polecatName, rigPath, prompt string) string {
+// Sets GT_SESSION, GT_ROLE, GT_RIG, GT_POLECAT, BD_ACTOR, and GIT_AUTHOR_NAME.
+func BuildPolecatStartupCommand(sessionName, rigName, polecatName, rigPath, prompt string) string {
 	bdActor := fmt.Sprintf("%s/polecats/%s", rigName, polecatName)
 	envVars := map[string]string{
+		"GT_SESSION":      sessionName,
 		"GT_ROLE":         "polecat",
 		"GT_RIG":          rigName,
 		"GT_POLECAT":      polecatName,
@@ -935,10 +937,11 @@ func BuildPolecatStartupCommand(rigName, polecatName, rigPath, prompt string) st
 }
 
 // BuildCrewStartupCommand builds the startup command for a crew member.
-// Sets GT_ROLE, GT_RIG, GT_CREW, BD_ACTOR, and GIT_AUTHOR_NAME.
-func BuildCrewStartupCommand(rigName, crewName, rigPath, prompt string) string {
+// Sets GT_SESSION, GT_ROLE, GT_RIG, GT_CREW, BD_ACTOR, and GIT_AUTHOR_NAME.
+func BuildCrewStartupCommand(sessionName, rigName, crewName, rigPath, prompt string) string {
 	bdActor := fmt.Sprintf("%s/crew/%s", rigName, crewName)
 	envVars := map[string]string{
+		"GT_SESSION":      sessionName,
 		"GT_ROLE":         "crew",
 		"GT_RIG":          rigName,
 		"GT_CREW":         crewName,

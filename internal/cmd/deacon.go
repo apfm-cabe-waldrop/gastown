@@ -286,6 +286,7 @@ func startDeaconSession(t *tmux.Tmux, sessionName string) error {
 	}
 
 	// Set environment (non-fatal: session works without these)
+	_ = t.SetEnvironment(sessionName, "GT_SESSION", sessionName)
 	_ = t.SetEnvironment(sessionName, "GT_ROLE", "deacon")
 	_ = t.SetEnvironment(sessionName, "BD_ACTOR", "deacon")
 
@@ -298,7 +299,7 @@ func startDeaconSession(t *tmux.Tmux, sessionName string) error {
 	// Restarts are handled by daemon via ensureDeaconRunning on each heartbeat
 	// The startup hook handles context loading automatically
 	// Export GT_ROLE and BD_ACTOR in the command since tmux SetEnvironment only affects new panes
-	if err := t.SendKeys(sessionName, config.BuildAgentStartupCommand("deacon", "deacon", "", "")); err != nil {
+	if err := t.SendKeys(sessionName, config.BuildAgentStartupCommand(sessionName, "deacon", "deacon", "", "")); err != nil {
 		return fmt.Errorf("sending command: %w", err)
 	}
 

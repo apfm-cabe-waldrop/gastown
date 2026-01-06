@@ -341,13 +341,14 @@ func (d *Daemon) ensureDeaconRunning() {
 	}
 
 	// Set environment (non-fatal: session works without these)
+	_ = d.tmux.SetEnvironment(sessionName, "GT_SESSION", sessionName)
 	_ = d.tmux.SetEnvironment(sessionName, "GT_ROLE", "deacon")
 	_ = d.tmux.SetEnvironment(sessionName, "BD_ACTOR", "deacon")
 
 	// Launch Claude directly (no shell respawn loop)
 	// The daemon will detect if Claude exits and restart it on next heartbeat
 	// Export GT_ROLE and BD_ACTOR so Claude inherits them (tmux SetEnvironment doesn't export to processes)
-	if err := d.tmux.SendKeys(sessionName, config.BuildAgentStartupCommand("deacon", "deacon", "", "")); err != nil {
+	if err := d.tmux.SendKeys(sessionName, config.BuildAgentStartupCommand(sessionName, "deacon", "deacon", "", "")); err != nil {
 		d.logger.Printf("Error launching Claude in Deacon session: %v", err)
 		return
 	}
@@ -876,6 +877,7 @@ func (d *Daemon) restartPolecatSession(rigName, polecatName, sessionName string)
 	}
 
 	// Set environment variables
+	_ = d.tmux.SetEnvironment(sessionName, "GT_SESSION", sessionName)
 	_ = d.tmux.SetEnvironment(sessionName, "GT_ROLE", "polecat")
 	_ = d.tmux.SetEnvironment(sessionName, "GT_RIG", rigName)
 	_ = d.tmux.SetEnvironment(sessionName, "GT_POLECAT", polecatName)
@@ -897,7 +899,7 @@ func (d *Daemon) restartPolecatSession(rigName, polecatName, sessionName string)
 	_ = d.tmux.SetPaneDiedHook(sessionName, agentID)
 
 	// Launch Claude with environment exported inline
-	startCmd := config.BuildPolecatStartupCommand(rigName, polecatName, "", "")
+	startCmd := config.BuildPolecatStartupCommand(sessionName, rigName, polecatName, "", "")
 	if err := d.tmux.SendKeys(sessionName, startCmd); err != nil {
 		return fmt.Errorf("sending startup command: %w", err)
 	}

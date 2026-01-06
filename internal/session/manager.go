@@ -148,6 +148,7 @@ func (m *Manager) Start(polecat string, opts StartOptions) error {
 	}
 
 	// Set environment (non-fatal: session works without these)
+	debugSession("SetEnvironment GT_SESSION", m.tmux.SetEnvironment(sessionID, "GT_SESSION", sessionID))
 	debugSession("SetEnvironment GT_RIG", m.tmux.SetEnvironment(sessionID, "GT_RIG", m.rig.Name))
 	debugSession("SetEnvironment GT_POLECAT", m.tmux.SetEnvironment(sessionID, "GT_POLECAT", polecat))
 
@@ -191,7 +192,7 @@ func (m *Manager) Start(polecat string, opts StartOptions) error {
 	if command == "" {
 		// Polecats run with full permissions - Gas Town is for grownups
 		// Export env vars inline so Claude's role detection works
-		command = config.BuildPolecatStartupCommand(m.rig.Name, polecat, m.rig.Path, "")
+		command = config.BuildPolecatStartupCommand(sessionID, m.rig.Name, polecat, m.rig.Path, "")
 	}
 	if err := m.tmux.SendKeys(sessionID, command); err != nil {
 		return fmt.Errorf("sending command: %w", err)
