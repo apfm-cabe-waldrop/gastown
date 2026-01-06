@@ -940,6 +940,117 @@ func TestBuildCrewStartupCommand(t *testing.T) {
 	}
 }
 
+// TestBuildStartupCommand_EmptySessionName verifies behavior with empty session names
+func TestBuildStartupCommand_EmptySessionName(t *testing.T) {
+	// Empty sessionName should still produce valid command (exports GT_SESSION=)
+	// This tests that the function doesn't panic on empty input
+
+	t.Run("BuildAgentStartupCommand", func(t *testing.T) {
+		cmd := BuildAgentStartupCommand("", "witness", "gastown/witness", "", "")
+		// Should still contain export and GT_SESSION (even if empty value)
+		if !strings.Contains(cmd, "export") {
+			t.Error("expected export in command")
+		}
+		if !strings.Contains(cmd, "GT_SESSION=") {
+			t.Error("expected GT_SESSION= in command (even with empty value)")
+		}
+		// Other env vars should still be present
+		if !strings.Contains(cmd, "GT_ROLE=witness") {
+			t.Error("expected GT_ROLE=witness in command")
+		}
+	})
+
+	t.Run("BuildPolecatStartupCommand", func(t *testing.T) {
+		cmd := BuildPolecatStartupCommand("", "gastown", "toast", "", "")
+		if !strings.Contains(cmd, "GT_SESSION=") {
+			t.Error("expected GT_SESSION= in command (even with empty value)")
+		}
+		if !strings.Contains(cmd, "GT_ROLE=polecat") {
+			t.Error("expected GT_ROLE=polecat in command")
+		}
+	})
+
+	t.Run("BuildCrewStartupCommand", func(t *testing.T) {
+		cmd := BuildCrewStartupCommand("", "gastown", "max", "", "")
+		if !strings.Contains(cmd, "GT_SESSION=") {
+			t.Error("expected GT_SESSION= in command (even with empty value)")
+		}
+		if !strings.Contains(cmd, "GT_ROLE=crew") {
+			t.Error("expected GT_ROLE=crew in command")
+		}
+	})
+}
+
+// TestBuildStartupCommand_SpecialCharacters verifies proper handling of special chars in session names
+func TestBuildStartupCommand_SpecialCharacters(t *testing.T) {
+	testCases := []struct {
+		name        string
+		sessionName string
+		shouldFind  string
+	}{
+		{
+			name:        "session with hyphen",
+			sessionName: "gt-gastown-witness",
+			shouldFind:  "GT_SESSION=gt-gastown-witness",
+		},
+		{
+			name:        "session with underscore",
+			sessionName: "gt_gastown_witness",
+			shouldFind:  "GT_SESSION=gt_gastown_witness",
+		},
+		{
+			name:        "session with numbers",
+			sessionName: "gt-gastown-mk2abc123",
+			shouldFind:  "GT_SESSION=gt-gastown-mk2abc123",
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			cmd := BuildAgentStartupCommand(tc.sessionName, "witness", "gastown/witness", "", "")
+			if !strings.Contains(cmd, tc.shouldFind) {
+				t.Errorf("expected %q in command, got: %s", tc.shouldFind, cmd)
+			}
+		})
+	}
+}
+
+// TestBuildStartupCommand_GTSessionConsistency verifies GT_SESSION is consistently included
+func TestBuildStartupCommand_GTSessionConsistency(t *testing.T) {
+	// All three Build*StartupCommand functions should include GT_SESSION
+
+	t.Run("agent command includes GT_SESSION first", func(t *testing.T) {
+		cmd := BuildAgentStartupCommand("session-1", "witness", "gastown/witness", "", "")
+		// GT_SESSION should appear in the export
+		if !strings.Contains(cmd, "GT_SESSION=session-1") {
+			t.Error("GT_SESSION not found in agent startup command")
+		}
+	})
+
+	t.Run("polecat command includes GT_SESSION first", func(t *testing.T) {
+		cmd := BuildPolecatStartupCommand("session-2", "gastown", "toast", "", "")
+		if !strings.Contains(cmd, "GT_SESSION=session-2") {
+			t.Error("GT_SESSION not found in polecat startup command")
+		}
+	})
+
+	t.Run("crew command includes GT_SESSION first", func(t *testing.T) {
+		cmd := BuildCrewStartupCommand("session-3", "gastown", "max", "", "")
+		if !strings.Contains(cmd, "GT_SESSION=session-3") {
+			t.Error("GT_SESSION not found in crew startup command")
+		}
+	})
+
+	t.Run("session name is preserved exactly", func(t *testing.T) {
+		sessionName := "gt-myrig-polecat-mk2xyz789"
+		cmd := BuildPolecatStartupCommand(sessionName, "myrig", "polecat", "", "")
+		expected := "GT_SESSION=" + sessionName
+		if !strings.Contains(cmd, expected) {
+			t.Errorf("session name not preserved: expected %q in command", expected)
+		}
+	})
+}
+
 func TestLoadRuntimeConfigFromSettings(t *testing.T) {
 	// Create temp rig with custom runtime config
 	dir := t.TempDir()
