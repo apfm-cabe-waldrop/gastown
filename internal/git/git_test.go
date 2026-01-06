@@ -11,8 +11,8 @@ func initTestRepo(t *testing.T) string {
 	t.Helper()
 	dir := t.TempDir()
 
-	// Initialize repo
-	cmd := exec.Command("git", "init")
+	// Initialize repo with explicit branch name
+	cmd := exec.Command("git", "init", "-b", "main")
 	cmd.Dir = dir
 	if err := cmd.Run(); err != nil {
 		t.Fatalf("git init: %v", err)
