@@ -912,6 +912,9 @@ func BuildStartupCommand(envVars map[string]string, rigPath, prompt string) stri
 // It sets standard environment variables (GT_SESSION, GT_ROLE, BD_ACTOR, GIT_AUTHOR_NAME)
 // and builds the full startup command.
 func BuildAgentStartupCommand(sessionName, role, bdActor, rigPath, prompt string) string {
+	if sessionName == "" {
+		fmt.Fprintf(os.Stderr, "Warning: BuildAgentStartupCommand called with empty sessionName (role=%s)\n", role)
+	}
 	envVars := map[string]string{
 		"GT_SESSION":      sessionName,
 		"GT_ROLE":         role,
@@ -924,6 +927,9 @@ func BuildAgentStartupCommand(sessionName, role, bdActor, rigPath, prompt string
 // BuildPolecatStartupCommand builds the startup command for a polecat.
 // Sets GT_SESSION, GT_ROLE, GT_RIG, GT_POLECAT, BD_ACTOR, and GIT_AUTHOR_NAME.
 func BuildPolecatStartupCommand(sessionName, rigName, polecatName, rigPath, prompt string) string {
+	if sessionName == "" {
+		fmt.Fprintf(os.Stderr, "Warning: BuildPolecatStartupCommand called with empty sessionName (rig=%s, polecat=%s)\n", rigName, polecatName)
+	}
 	bdActor := fmt.Sprintf("%s/polecats/%s", rigName, polecatName)
 	envVars := map[string]string{
 		"GT_SESSION":      sessionName,
@@ -939,6 +945,9 @@ func BuildPolecatStartupCommand(sessionName, rigName, polecatName, rigPath, prom
 // BuildCrewStartupCommand builds the startup command for a crew member.
 // Sets GT_SESSION, GT_ROLE, GT_RIG, GT_CREW, BD_ACTOR, and GIT_AUTHOR_NAME.
 func BuildCrewStartupCommand(sessionName, rigName, crewName, rigPath, prompt string) string {
+	if sessionName == "" {
+		fmt.Fprintf(os.Stderr, "Warning: BuildCrewStartupCommand called with empty sessionName (rig=%s, crew=%s)\n", rigName, crewName)
+	}
 	bdActor := fmt.Sprintf("%s/crew/%s", rigName, crewName)
 	envVars := map[string]string{
 		"GT_SESSION":      sessionName,
